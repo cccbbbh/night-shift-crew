@@ -51,7 +51,7 @@ carries on from the last saved step instead of starting over.
 
 ## Night Shift run (2026-12-20/21)
 
-Ran unattended 23:00:35 CST → 05:08:30 CST (6h 07m 55s), 26 patrol
+Ran unattended 23:00:35 CST → 05:50:38 CST (6h 50m), 29 patrol
 cycles at 10-minute intervals, surviving repeated host VM replacements
 via checkpoint resume. Evidence: `evidence/run-summary.md`,
 `evidence/all-runs.jsonl`, `evidence/morning-report.md`.
