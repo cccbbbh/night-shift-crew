@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.key
+checkpoint.json
+runs/*.jsonl
+runs/latest.log
+reports/morning-report.md
