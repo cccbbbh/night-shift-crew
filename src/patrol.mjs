@@ -46,18 +46,24 @@ export async function fix(root, findings) {
 export async function agentAnalysis(role, findings) {
   const { OMEGA_MODEL_BASE_URL, OMEGA_MODEL, OMEGA_MODEL_API_KEY } = process.env;
   if (!OMEGA_MODEL_BASE_URL || !OMEGA_MODEL) return { agent: role, model: null, note: "model env not set, deterministic analysis only" };
-  try {
-    const { chatCompletionsModel, runAgent } = await import("@future-agi/omega-core");
-    const provider = chatCompletionsModel({ id: "night-shift", baseUrl: OMEGA_MODEL_BASE_URL, model: OMEGA_MODEL, apiKey: OMEGA_MODEL_API_KEY || undefined });
-    const result = await runAgent(
-      { name: role, model: provider.id, instructions: `You are the ${role} agent on an overnight dependency/code-quality patrol. Be brief and concrete.` },
-      `Findings JSON:\n${JSON.stringify(findings).slice(0, 6000)}\nSummarize risks and next actions in under 120 words.`,
-      { providers: [provider] },
-    );
-    return { agent: role, model: OMEGA_MODEL, content: String(result.content ?? "").slice(0, 2000) };
-  } catch (err) {
-    return { agent: role, model: OMEGA_MODEL, error: String(err?.message ?? err).slice(0, 500) };
+  const { chatCompletionsModel, runAgent } = await import("@future-agi/omega-core");
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      const provider = chatCompletionsModel({ id: "night-shift", baseUrl: OMEGA_MODEL_BASE_URL, model: OMEGA_MODEL, apiKey: OMEGA_MODEL_API_KEY || undefined });
+      const result = await runAgent(
+        { name: role, model: provider.id, instructions: `You are the ${role} agent on an overnight dependency/code-quality patrol. Be brief and concrete.` },
+        `Findings JSON:\n${JSON.stringify(findings).slice(0, 2000)}\nSummarize risks and next actions in under 80 words.`,
+        { providers: [provider] },
+      );
+      if (result.content) return { agent: role, model: OMEGA_MODEL, attempts: attempt, content: String(result.content).slice(0, 2000) };
+      lastErr = new Error("empty agent content");
+    } catch (err) {
+      lastErr = err;
+    }
+    if (attempt < 4) await new Promise((r) => setTimeout(r, attempt * 30000));
   }
+  return { agent: role, model: OMEGA_MODEL, attempts: 4, error: String(lastErr?.message ?? lastErr).slice(0, 500) };
 }
 
 export function morningReport({ cycle, findings, fixResult, inspectorNote, fixerNote }) {

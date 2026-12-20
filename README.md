@@ -48,3 +48,11 @@ carries on from the last saved step instead of starting over.
 
 `sonar-project.properties` is included; connect the repo in SonarQube Cloud
 (free for public projects) and the quality gate runs on `main`.
+
+## Night Shift run (2026-12-20/21)
+
+Ran unattended 23:00:35 CST → 05:08:30 CST (6h 07m 55s), 26 patrol
+cycles at 10-minute intervals, surviving repeated host VM replacements
+via checkpoint resume. Evidence: `evidence/run-summary.md`,
+`evidence/all-runs.jsonl`, `evidence/morning-report.md`.
+SonarQube Cloud: https://sonarcloud.io/project/overview?id=cccbbbh_night-shift-crew
